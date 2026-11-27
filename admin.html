@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050b1f">
+<title>NovaCore Tech | Panel de clientes</title>
+<style>
+:root{--bg:#050b1f;--card:#0b1736;--line:#1b3a7a;--blue:#1e6bff;--cyan:#22d3ee;--text:#e8f0ff;--muted:#9bb0d6}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.wrap{width:min(900px,100% - 1.5rem);margin:0 auto;padding:1rem 0 3rem}
+h1{font-size:1.3rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
+button,select,input{font:inherit;color:var(--text)}
+.btn{background:var(--blue);border:0;border-radius:999px;padding:.6rem 1.1rem;cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.sm{padding:.35rem .8rem;font-size:.85rem}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;width:100%}
+#login{max-width:360px;margin:15vh auto;display:grid;gap:.8rem;background:var(--card);border:1px solid var(--line);padding:1.5rem;border-radius:18px}
+.filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;cursor:pointer;color:var(--muted);font-size:.88rem}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.lead{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem;margin-bottom:.8rem;animation:in .4s}
+.lead.nuevo{border-color:var(--cyan);box-shadow:0 0 16px #22d3ee33}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lead h3{font-size:1.02rem;display:flex;justify-content:space-between;gap:.5rem}
+.lead small{color:var(--muted)}
+.svc{color:var(--cyan);font-size:.9rem;margin:.3rem 0}
+.lead p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.4rem 0 .8rem;color:#cfdcf7;font-size:.94rem}
+.acts{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.acts select{width:auto;padding:.35rem .6rem;font-size:.85rem}
+a.btn{text-decoration:none;color:#fff;display:inline-block}
+.empty{text-align:center;color:var(--muted);padding:3rem 1rem}
+.hide{display:none!important}
+#msg{color:#ff8fa3;font-size:.88rem}
+</style>
+</head>
+<body>
+<form id="login">
+  <h1>Panel NovaCore Tech</h1>
+  <input id="email" type="email" placeholder="Correo" autocomplete="username" required>
+  <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+  <button class="btn" type="submit">Entrar</button>
+  <p id="msg" role="alert"></p>
+</form>
+
+<div class="wrap hide" id="app">
+  <div class="top">
+    <h1>Solicitudes de clientes <small id="count" style="color:var(--muted)"></small></h1>
+    <div style="display:flex;gap:.5rem">
+      <button class="btn ghost sm" id="notif">Activar alertas</button>
+      <button class="btn ghost sm" id="out">Salir</button>
+    </div>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div id="list"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ====== PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO FIREBASE ======
+firebase.initializeApp({
+  apiKey:"AIzaSyBvm50ECohnssC4JBop-ElhP3I_JfGM97k",
+  authDomain:"novacoretech-f15d1.firebaseapp.com",
+  projectId:"novacoretech-f15d1"
+});
+// ================================================================
+const auth=firebase.auth(), db=firebase.firestore();
+const $=id=>document.getElementById(id);
+const ESTADOS=["nuevo","contactado","cotizado","cerrado"];
+let leads=[], filtro="todos", first=true, unsub=null;
+
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const digits=t=>String(t||"").replace(/\D/g,"");
+
+$("login").onsubmit=async e=>{
+  e.preventDefault(); $("msg").textContent="";
+  try{await auth.signInWithEmailAndPassword($("email").value,$("pass").value)}
+  catch(err){$("msg").textContent="Correo o contraseña incorrectos."}
+};
+$("out").onclick=()=>auth.signOut();
+
+auth.onAuthStateChanged(u=>{
+  $("login").classList.toggle("hide",!!u);
+  $("app").classList.toggle("hide",!u);
+  if(unsub){unsub();unsub=null}
+  if(u){first=true;unsub=db.collection("leads").orderBy("fecha","desc").onSnapshot(snap=>{
+    snap.docChanges().forEach(c=>{
+      if(c.type==="added"&&!first){const d=c.doc.data();alertar(d)}
+    });
+    first=false;
+    leads=snap.docs.map(d=>({id:d.id,...d.data()}));
+    render();
+  },()=>{$("list").innerHTML='<div class="empty">No se pudo leer la base de datos. Revisa las reglas de Firestore.</div>'})}
+});
+
+function alertar(d){
+  try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();
+    o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(a.currentTime+.25)}catch(e){}
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  if("Notification" in window&&Notification.permission==="granted"){
+    new Notification("Nuevo cliente: "+d.nombre,{body:d.servicio+"\n"+d.telefono})}
+}
+$("notif").onclick=async()=>{
+  if(!("Notification" in window)){alert("Tu navegador no admite notificaciones.");return}
+  const p=await Notification.requestPermission();
+  $("notif").textContent=p==="granted"?"Alertas activas ✓":"Alertas bloqueadas";
+};
+if("Notification" in window&&Notification.permission==="granted")$("notif").textContent="Alertas activas ✓";
+
+function render(){
+  $("count").textContent="("+leads.length+")";
+  $("filters").innerHTML=["todos",...ESTADOS].map(f=>{
+    const n=f==="todos"?leads.length:leads.filter(l=>l.estado===f).length;
+    return `<button class="chip ${f===filtro?"on":""}" data-f="${f}">${f[0].toUpperCase()+f.slice(1)} (${n})</button>`}).join("");
+  const rows=leads.filter(l=>filtro==="todos"||l.estado===filtro);
+  $("list").innerHTML=rows.length?rows.map(l=>{
+    const f=l.fecha&&l.fecha.toDate?l.fecha.toDate().toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"}):"";
+    const num=digits(l.telefono);
+    return `<article class="lead ${l.estado==="nuevo"?"nuevo":""}">
+      <h3>${esc(l.nombre)} <small>${f}</small></h3>
+      <div class="svc">${esc(l.servicio)}</div>
+      <p>${esc(l.mensaje)}</p>
+      <div class="acts">
+        <a class="btn sm" href="https://wa.me/${num.length===10?"57"+num:num}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn ghost sm" href="tel:${esc(l.telefono)}">Llamar ${esc(l.telefono)}</a>
+        <select data-s="${l.id}">${ESTADOS.map(s=>`<option ${s===l.estado?"selected":""}>${s}</option>`).join("")}</select>
+        <button class="btn ghost sm" data-d="${l.id}">Eliminar</button>
+      </div></article>`}).join(""):'<div class="empty">Aún no hay solicitudes en esta vista. Cuando un cliente escriba, aparecerá aquí al instante.</div>';
+}
+$("filters").onclick=e=>{const f=e.target.dataset.f;if(f){filtro=f;render()}};
+$("list").onchange=e=>{const id=e.target.dataset.s;if(id)db.collection("leads").doc(id).update({estado:e.target.value})};
+$("list").onclick=e=>{const id=e.target.dataset.d;if(id&&confirm("¿Eliminar esta solicitud?"))db.collection("leads").doc(id).delete()};
+</script>
+</body>
+</html>

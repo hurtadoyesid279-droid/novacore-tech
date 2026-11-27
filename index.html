@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaCore Tech | Soluciones de programación para tu negocio</title>
+<meta name="description" content="Páginas web, automatización de WhatsApp, tiendas virtuales, sistemas de gestión, bases de datos y soporte tecnológico.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050b1f;--bg2:#0a1a3f;--card:#0b1736;--line:#1b3a7a;--blue:#1e6bff;--cyan:#22d3ee;--text:#e8f0ff;--muted:#9bb0d6;--r:18px}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font-family:Sora,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden;
+background-image:radial-gradient(900px 500px at 85% -5%,#12388a55,transparent),radial-gradient(700px 400px at -10% 40%,#0e2a6a44,transparent)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.wrap{width:min(1120px,100% - 2rem);margin-inline:auto}
+section{padding:4.5rem 0}
+h1,h2,h3{line-height:1.2}
+h2{font-size:clamp(1.6rem,4vw,2.4rem);margin-bottom:.6rem}
+.lead{color:var(--muted);max-width:60ch;margin-bottom:2rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.85rem 1.5rem;border-radius:999px;font:600 .95rem Sora,sans-serif;border:1px solid var(--blue);cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
+.btn.main{background:linear-gradient(90deg,var(--blue),#3b9bff);color:#fff;box-shadow:0 0 22px #1e6bff66}
+.btn.main:hover{transform:translateY(-2px);box-shadow:0 0 32px #1e6bffaa}
+.btn.ghost{background:transparent;color:var(--text)}
+.btn.ghost:hover{background:#1e6bff22}
+/* nav */
+header{position:sticky;top:0;z-index:50;background:#050b1fd9;backdrop-filter:blur(10px);border-bottom:1px solid #1b3a7a66}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-weight:800;font-size:1.15rem}.logo span{color:var(--cyan)}
+.menu{display:flex;gap:1.6rem;font-size:.92rem;color:var(--muted)}
+.menu a:hover{color:var(--cyan)}
+.burger{display:none;background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:.4rem .7rem;font-size:1.1rem;cursor:pointer}
+/* hero */
+.hero{padding:4rem 0 3rem}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:2.5rem;align-items:center}
+.hero h1{font-size:clamp(2rem,5.2vw,3.6rem);font-weight:800;margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--cyan)}
+.hero p{color:var(--muted);max-width:52ch;margin-bottom:1.6rem}
+.cta{display:flex;gap:.8rem;flex-wrap:wrap}
+.stats{display:flex;gap:1.6rem;flex-wrap:wrap;margin-top:2rem;color:var(--muted);font-size:.88rem}
+.stats b{display:block;color:var(--text);font-size:1.3rem}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:1rem;box-shadow:0 0 50px #1e6bff33;max-width:420px;justify-self:end;width:100%}
+.chat header{all:unset;display:flex;gap:.6rem;align-items:center;font-size:.85rem;color:var(--muted);padding:.2rem .3rem .8rem;border-bottom:1px solid var(--line);margin-bottom:.8rem}
+.dot{width:9px;height:9px;border-radius:50%;background:#25d366;box-shadow:0 0 8px #25d366}
+.msg{max-width:85%;padding:.6rem .9rem;border-radius:14px;font-size:.88rem;margin-bottom:.6rem;opacity:0;transform:translateY(8px);animation:pop .5s forwards}
+.msg.in{background:#13265a;border-bottom-left-radius:4px}
+.msg.out{background:#0f5f4a;margin-left:auto;border-bottom-right-radius:4px}
+.msg:nth-of-type(1){animation-delay:.4s}.msg:nth-of-type(2){animation-delay:1.4s}.msg:nth-of-type(3){animation-delay:2.4s}.msg:nth-of-type(4){animation-delay:3.4s}
+@keyframes pop{to{opacity:1;transform:none}}
+/* services */
+.tabs{display:flex;gap:.6rem;overflow-x:auto;padding-bottom:.6rem;scrollbar-width:thin;margin-bottom:1.2rem}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:.5rem;padding:.65rem 1.1rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:600 .88rem Sora,sans-serif;cursor:pointer;transition:.25s}
+.tab:hover{color:var(--text);border-color:var(--blue)}
+.tab[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 0 18px #1e6bff77}
+.panel{background:linear-gradient(160deg,var(--bg2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:clamp(1.2rem,4vw,2.4rem);animation:fade .45s}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel h3{font-size:clamp(1.3rem,3vw,1.8rem);margin-bottom:.6rem}
+.panel>p{color:var(--muted);max-width:75ch;margin-bottom:1.6rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.6rem}
+.box{background:#050b1f99;border:1px solid var(--line);border-radius:14px;padding:1.1rem}
+.box h4{font-size:.98rem;color:var(--cyan);margin-bottom:.6rem}
+.box ul,.box ol{padding-left:1.1rem;color:var(--muted);font-size:.9rem}
+.box li{margin-bottom:.4rem}
+.panel .cta{align-items:center}
+.price{color:var(--muted);font-size:.88rem}
+/* why */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.3rem;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:var(--cyan)}
+.card .ic{font-size:1.6rem;margin-bottom:.5rem}
+.card h3{font-size:1.02rem;margin-bottom:.4rem}
+.card p{color:var(--muted);font-size:.9rem}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;counter-reset:s;margin-top:1rem}
+.step{position:relative;padding:1.2rem 1rem 1rem;border-top:3px solid var(--blue);background:var(--card);border-radius:0 0 14px 14px;counter-increment:s}
+.step::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);font-weight:800;font-size:.85rem;margin-bottom:.5rem}
+.step h3{font-size:.98rem;margin-bottom:.3rem}.step p{color:var(--muted);font-size:.85rem}
+/* faq */
+.faq{max-width:820px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:.7rem;overflow:hidden}
+summary{cursor:pointer;padding:1rem 1.2rem;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--cyan);font-size:1.3rem;line-height:1;transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 1.2rem 1.1rem;color:var(--muted);font-size:.94rem}
+/* contact */
+.contact{display:grid;grid-template-columns:.9fr 1.1fr;gap:2rem;background:linear-gradient(160deg,var(--bg2),var(--card));border:1px solid var(--line);border-radius:24px;padding:clamp(1.2rem,4vw,2.5rem)}
+.contact ul{list-style:none;padding:0;margin-top:1.2rem;color:var(--muted)}
+.contact li{margin-bottom:.6rem}
+form{display:grid;gap:.9rem}
+label{font-size:.85rem;color:var(--muted);display:grid;gap:.35rem}
+input,select,textarea{width:100%;padding:.8rem 1rem;border-radius:12px;border:1px solid var(--line);background:#050b1f;color:var(--text);font:inherit;font-size:.95rem}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan);border-color:transparent}
+textarea{min-height:110px;resize:vertical}
+.note{font-size:.8rem;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:2rem 0;color:var(--muted);font-size:.88rem;text-align:center}
+.wa{position:fixed;right:1rem;bottom:1rem;z-index:60;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;font-size:1.7rem;box-shadow:0 6px 24px #25d36688;transition:transform .2s}
+.wa:hover{transform:scale(1.08)}
+/* responsive */
+@media(max-width:960px){
+.hero .wrap,.contact{grid-template-columns:1fr}
+.chat{justify-self:start}
+.grid3{grid-template-columns:1fr}
+.cards{grid-template-columns:repeat(2,1fr)}
+.steps{grid-template-columns:1fr 1fr}
+}
+@media(max-width:720px){
+section{padding:3.2rem 0}
+.burger{display:block}
+.menu{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:#050b1ff2;padding:1rem;gap:1rem;border-bottom:1px solid var(--line)}
+.menu.open{display:flex}
+.cards,.steps{grid-template-columns:1fr}
+.cta .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.msg{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap nav">
+  <a href="#inicio" class="logo">NovaCore <span>Tech</span></a>
+  <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  <nav class="menu" id="menu" aria-label="Principal">
+   <a href="#servicios">Servicios</a><a href="#por-que">Por qué elegirnos</a><a href="#proceso">Proceso</a><a href="#faq">Preguntas</a><a href="#contacto">Contacto</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+ <div class="wrap">
+  <div>
+   <h1>Innovación en tecnología, <em>soluciones para tu negocio</em></h1>
+   <p>Desarrollamos ideas, automatizamos procesos y llevamos tu negocio al siguiente nivel. Páginas web, WhatsApp automatizado, tiendas virtuales y sistemas a la medida, con acompañamiento real de principio a fin.</p>
+   <div class="cta">
+    <a href="#contacto" class="btn main">Solicitar cotización gratis</a>
+    <a href="#servicios" class="btn ghost">Ver servicios</a>
+   </div>
+   <div class="stats">
+    <div><b>6</b>servicios especializados</div>
+    <div><b>24 h</b>para responderte</div>
+    <div><b>100%</b>a la medida</div>
+   </div>
+  </div>
+  <div class="chat" aria-label="Ejemplo de conversación automatizada">
+   <header><span class="dot"></span> Tienda Aurora · asistente automático</header>
+   <div class="msg in">Hola, ¿tienen disponible la talla M?</div>
+   <div class="msg out">¡Hola! Sí, tenemos talla M en 3 colores. ¿Quieres ver el catálogo?</div>
+   <div class="msg in">Sí, y quiero hacer un pedido</div>
+   <div class="msg out">Perfecto. Tu pedido #1042 quedó registrado. Te avisamos cuando salga.</div>
+  </div>
+ </div>
+</section>
+
+<section id="servicios">
+ <div class="wrap">
+  <h2>Nuestros servicios</h2>
+  <p class="lead">Elige un servicio para ver qué es, cómo funciona, qué incluye y en qué casos te puede ayudar.</p>
+  <div class="tabs" role="tablist" id="tabs" aria-label="Servicios"></div>
+  <div class="panel" id="panel" role="tabpanel" aria-live="polite"></div>
+ </div>
+</section>
+
+<section id="por-que">
+ <div class="wrap">
+  <h2>Por qué elegirnos</h2>
+  <p class="lead">Trabajamos para que la tecnología sea una herramienta simple que te ahorre tiempo y te ayude a vender más.</p>
+  <div class="cards">
+   <div class="card"><div class="ic">🛡️</div><h3>Trabajo seguro y confiable</h3><p>Buenas prácticas de seguridad, copias de respaldo y manejo responsable de los datos de tu negocio y tus clientes.</p></div>
+   <div class="card"><div class="ic">⚡</div><h3>Entrega a tiempo</h3><p>Acordamos un cronograma claro desde el inicio y te mostramos avances frecuentes para que no haya sorpresas.</p></div>
+   <div class="card"><div class="ic">🎧</div><h3>Soporte personalizado</h3><p>Hablas directamente con quien desarrolla tu proyecto. Resolvemos dudas y ajustes después de la entrega.</p></div>
+   <div class="card"><div class="ic">🤝</div><h3>Precios competitivos</h3><p>Cotizaciones transparentes, sin costos ocultos y con opciones que se adaptan al tamaño de tu presupuesto.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="proceso">
+ <div class="wrap">
+  <h2>Cómo trabajamos</h2>
+  <p class="lead">Un proceso sencillo en cinco pasos, de la primera conversación al soporte posterior.</p>
+  <div class="steps">
+   <div class="step"><h3>Conversamos</h3><p>Entendemos tu negocio, tus objetivos y el problema que quieres resolver.</p></div>
+   <div class="step"><h3>Cotizamos</h3><p>Te enviamos una propuesta con alcance, tiempos y precio cerrado.</p></div>
+   <div class="step"><h3>Diseñamos y desarrollamos</h3><p>Construimos tu solución y compartimos avances para que des tu opinión.</p></div>
+   <div class="step"><h3>Probamos y entregamos</h3><p>Revisamos todo en conjunto, corregimos y publicamos el proyecto.</p></div>
+   <div class="step"><h3>Acompañamos</h3><p>Capacitación, mantenimiento y soporte para que sigas creciendo.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="faq">
+ <div class="wrap faq">
+  <h2>Preguntas frecuentes</h2>
+  <p class="lead">Las dudas que más recibimos antes de empezar un proyecto.</p>
+  <details><summary>¿Cuánto cuesta un proyecto?</summary><p>Depende del alcance. Una página sencilla cuesta mucho menos que un sistema de gestión completo. Cuéntanos tu idea y te enviamos una cotización cerrada, sin costos ocultos.</p></details>
+  <details><summary>¿Cuánto tiempo toma?</summary><p>Una página informativa suele estar lista en 1 a 2 semanas; una tienda virtual o un bot de WhatsApp, entre 2 y 4 semanas; un sistema a la medida se planifica por etapas. Siempre acordamos fechas por escrito.</p></details>
+  <details><summary>¿Necesito saber de tecnología?</summary><p>No. Nosotros nos encargamos de todo y te explicamos cada paso en un lenguaje claro. Al final te capacitamos para que puedas usar y administrar tu solución.</p></details>
+  <details><summary>¿Cómo se realizan los pagos?</summary><p>Normalmente un anticipo para iniciar y el saldo contra entregas o al finalizar. En proyectos grandes se dividen en pagos por etapas.</p></details>
+  <details><summary>¿Qué pasa después de la entrega?</summary><p>Incluimos un periodo de ajustes y soporte. Después puedes contratar un plan de mantenimiento mensual o pedir ayuda solo cuando la necesites.</p></details>
+  <details><summary>¿Puedo modificar o ampliar mi proyecto después?</summary><p>Sí. Todo se construye de forma ordenada para que puedas añadir funciones, productos o integraciones cuando tu negocio crezca.</p></details>
+ </div>
+</section>
+
+<section id="contacto">
+ <div class="wrap contact">
+  <div>
+   <h2>Llevemos tus ideas al siguiente nivel</h2>
+   <p class="lead">Cuéntanos qué necesitas y te respondemos en menos de 24 horas con una propuesta clara. La cotización es gratis y sin compromiso.</p>
+   <ul>
+    <li>💬 WhatsApp: <a href="#" id="waLink" style="color:var(--cyan)">Escríbenos</a></li>
+    <li>✉️ Correo: <a href="mailto:contacto@novacoretech.com" style="color:var(--cyan)">contacto@novacoretech.com</a></li>
+    <li>🕘 Atención: lunes a sábado, 8:00 a. m. a 7:00 p. m.</li>
+   </ul>
+  </div>
+  <form id="form" novalidate>
+   <label>Nombre<input id="nombre" required autocomplete="name" placeholder="Tu nombre"></label>
+   <label>Teléfono o WhatsApp<input id="telefono" type="tel" required autocomplete="tel" placeholder="Ej. 300 123 4567"></label>
+   <label>Servicio de interés<select id="servicio"></select></label>
+   <label>Cuéntanos tu proyecto<textarea id="mensaje" required placeholder="Ej. Quiero una tienda virtual para vender ropa y recibir pedidos por WhatsApp."></textarea></label>
+   <button class="btn main" type="submit">Enviar solicitud</button>
+   <p class="note" id="status" role="status">Recibimos tu solicitud al instante y te respondemos en menos de 24 horas.</p>
+  </form>
+ </div>
+</section>
+</main>
+
+<footer><div class="wrap"><b>NovaCore Tech</b> · Desarrolla, innova, crece<br>Tu éxito, nuestra prioridad © <span id="y"></span></div></footer>
+<a class="wa" id="waFloat" href="#" aria-label="Escribir por WhatsApp" target="_blank" rel="noopener">💬</a>
+
+<script>
+// ====== CONFIGURA AQUÍ TUS DATOS ======
+const WHATSAPP = "3159723245"; // código de país + número, sin + ni espacios
+const FB = {apiKey:"AIzaSyBvm50ECohnssC4JBop-ElhP3I_JfGM97k", projectId:"novacoretech-f15d1"}; // Firebase (ver guía)
+const NTFY_TOPIC = "novacore-jaider-3015xk"; // tema secreto para notificaciones al celular
+// ======================================
+
+const S = [
+{id:"web",ic:"🌐",name:"Páginas web",title:"Diseño y desarrollo de páginas web",
+ what:"Sitios profesionales para empresas, negocios y emprendimientos. Tu página es tu vitrina las 24 horas: transmite confianza, explica lo que haces y facilita que te contacten.",
+ how:["Definimos objetivo, público y contenido","Diseñamos una propuesta visual con tu identidad","Programamos y optimizamos para móvil y buscadores","Publicamos, conectamos tu dominio y te capacitamos"],
+ inc:["Diseño personalizado y responsive","Formulario y botón de WhatsApp","Optimización de velocidad y SEO básico","Dominio, hosting y certificado SSL (según plan)","Integración con redes y Google Maps"],
+ use:["Presentar una empresa o consultorio","Portafolio de un profesional","Landing page para una campaña","Página de un restaurante con menú y reservas"]},
+{id:"wa",ic:"💬",name:"Automatización de WhatsApp",title:"Automatización de WhatsApp",
+ what:"Asistentes que responden por ti en WhatsApp: resuelven preguntas frecuentes, atienden clientes y registran pedidos aunque estés ocupado o fuera de horario.",
+ how:["Mapeamos las preguntas y procesos más repetitivos","Diseñamos el flujo de la conversación","Configuramos el bot y lo conectamos a tu número","Probamos, ajustamos y medimos resultados"],
+ inc:["Respuestas automáticas y menús interactivos","Catálogo de productos y toma de pedidos","Mensajes de bienvenida y fuera de horario","Derivación a una persona cuando se necesita","Registro de contactos y pedidos en hoja o base de datos"],
+ use:["Tienda que recibe pedidos por chat","Clínica que agenda citas","Negocio con muchas preguntas repetidas","Recordatorios de pago o de entrega"]},
+{id:"shop",ic:"🛒",name:"Tiendas virtuales",title:"Tiendas virtuales",
+ what:"Un comercio en línea con catálogo, carrito de compras y pedidos para vender por Internet a cualquier hora y llegar a clientes fuera de tu ciudad.",
+ how:["Organizamos productos, categorías y precios","Diseñamos una tienda clara y fácil de usar","Integramos carrito, pagos y envíos","Cargamos el catálogo y lanzamos"],
+ inc:["Catálogo con fotos, variantes y stock","Carrito y proceso de compra simple","Pasarelas de pago y pago contra entrega","Panel para administrar productos y pedidos","Notificaciones por correo o WhatsApp"],
+ use:["Venta de ropa, accesorios o cosméticos","Catálogo digital para mayoristas","Tienda de alimentos con pedidos por zona","Emprendimientos que empiezan a vender en línea"]},
+{id:"sys",ic:"📊",name:"Sistemas de gestión",title:"Sistemas de gestión",
+ what:"Software a la medida para administrar clientes, inventarios, pedidos y usuarios en un solo lugar, reemplazando hojas de cálculo y cuadernos.",
+ how:["Analizamos cómo trabajas hoy","Definimos módulos, roles y reportes","Desarrollamos por etapas con entregas parciales","Migramos tus datos y capacitamos a tu equipo"],
+ inc:["Usuarios con permisos por rol","Módulos de clientes, inventario, ventas y pedidos","Reportes y gráficos en tiempo real","Acceso desde computador o celular","Copias de seguridad automáticas"],
+ use:["Control de inventario en una tienda","Seguimiento de clientes y cotizaciones","Gestión de pedidos y entregas","Administración interna de una pequeña empresa"]},
+{id:"db",ic:"🗄️",name:"Formularios y bases de datos",title:"Formularios y bases de datos",
+ what:"Captura y organiza la información de tu negocio de forma ordenada y segura: formularios en línea conectados a bases de datos que puedes consultar y exportar.",
+ how:["Identificamos qué datos necesitas registrar","Diseñamos la estructura de la base de datos","Creamos los formularios y las validaciones","Conectamos reportes y exportación a Excel"],
+ inc:["Formularios web con validación de datos","Base de datos diseñada a tu medida","Panel de consulta, filtros y búsqueda","Exportación a Excel o PDF","Seguridad y respaldos"],
+ use:["Inscripciones a eventos o cursos","Registro de clientes o pacientes","Encuestas y solicitudes de servicio","Migrar datos desde hojas de cálculo"]},
+{id:"sup",ic:"🛠️",name:"Mantenimiento y soporte",title:"Mantenimiento y soporte tecnológico",
+ what:"Mantenemos tu página o sistema funcionando bien: actualizamos, corregimos errores y te ayudamos cuando algo falla, para que no pierdas ventas ni tiempo.",
+ how:["Revisamos el estado actual de tu proyecto","Corregimos errores y vulnerabilidades","Actualizamos contenido, funciones y seguridad","Monitoreamos y te damos soporte continuo"],
+ inc:["Corrección de errores y fallas","Actualizaciones de seguridad y funciones","Copias de seguridad periódicas","Mejoras de velocidad","Soporte por WhatsApp o correo"],
+ use:["Página que dejó de funcionar o se ve mal","Sistema lento o con errores","Cambios frecuentes de contenido o precios","Proyecto heredado sin quien lo mantenga"]}
+];
+
+const $ = id => document.getElementById(id);
+const li = a => a.map(x => `<li>${x}</li>`).join("");
+const wa = txt => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`;
+let cur = "web";
+
+function render(id, focus){
+  cur = id;
+  const s = S.find(x => x.id === id);
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.id === id));
+  const p = $("panel");
+  p.style.animation = "none"; p.offsetHeight; p.style.animation = "";
+  p.innerHTML = `<h3>${s.ic} ${s.title}</h3><p>${s.what}</p>
+  <div class="grid3">
+   <div class="box"><h4>Cómo funciona</h4><ol>${li(s.how)}</ol></div>
+   <div class="box"><h4>Qué incluye</h4><ul>${li(s.inc)}</ul></div>
+   <div class="box"><h4>Casos de uso</h4><ul>${li(s.use)}</ul></div>
+  </div>
+  <div class="cta">
+   <button class="btn main" data-quote="${s.id}">Cotizar este servicio</button>
+   <a class="btn ghost" target="_blank" rel="noopener" href="${wa('Hola NovaCore Tech, quiero consultar sobre: ' + s.title)}">Consultar por WhatsApp</a>
+   <span class="price">Cotización gratis y sin compromiso</span>
+  </div>`;
+  if(focus) document.querySelector(`.tab[data-id="${id}"]`).focus();
+}
+
+const tabs = $("tabs");
+S.forEach(s => {
+  const b = document.createElement("button");
+  b.className = "tab"; b.role = "tab"; b.dataset.id = s.id;
+  b.textContent = `${s.ic} ${s.name}`;
+  b.onclick = () => render(s.id);
+  tabs.appendChild(b);
+  $("servicio").add(new Option(s.title, s.id));
+});
+$("servicio").add(new Option("Otro / no estoy seguro", "otro"));
+tabs.addEventListener("keydown", e => {
+  const i = S.findIndex(x => x.id === cur);
+  if(e.key === "ArrowRight") render(S[(i + 1) % S.length].id, true);
+  if(e.key === "ArrowLeft") render(S[(i - 1 + S.length) % S.length].id, true);
+});
+
+$("panel").addEventListener("click", e => {
+  const q = e.target.closest("[data-quote]");
+  if(!q) return;
+  $("servicio").value = q.dataset.quote;
+  $("contacto").scrollIntoView({behavior:"smooth"});
+  setTimeout(() => $("mensaje").focus({preventScroll:true}), 600);
+});
+
+async function guardar(d){
+  const f={};
+  for(const k in d) f[k]={stringValue:String(d[k])};
+  f.fecha={timestampValue:new Date().toISOString()};
+  f.estado={stringValue:"nuevo"};
+  const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/leads?key=${FB.apiKey}`,
+    {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:f})});
+  if(!r.ok) throw new Error("db");
+}
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const n=$("nombre").value.trim(), t=$("telefono").value.trim(), m=$("mensaje").value.trim();
+  const sv=$("servicio").selectedOptions[0].text, st=$("status"), btn=e.submitter;
+  if(!n||!t||!m){ st.textContent="Completa tu nombre, teléfono y proyecto para continuar."; return; }
+  btn.disabled=true; st.textContent="Enviando…";
+  try{
+    await guardar({nombre:n,telefono:t,servicio:sv,mensaje:m});
+    fetch("https://ntfy.sh",{method:"POST",body:JSON.stringify({topic:NTFY_TOPIC,title:"Nuevo cliente: "+n,message:sv+"\n"+t+"\n"+m,tags:["bell"],priority:4})}).catch(()=>{});
+    st.innerHTML='¡Solicitud recibida! Te contactaremos pronto. ¿Prefieres adelantar? <a style="color:var(--cyan)" target="_blank" rel="noopener" href="'+wa("Hola NovaCore Tech, soy "+n+". Servicio: "+sv+". "+m)+'">Escríbenos por WhatsApp</a>';
+    e.target.reset();
+  }catch(err){
+    st.textContent="No pudimos enviar el formulario. Abriendo WhatsApp como alternativa…";
+    window.open(wa(`Hola NovaCore Tech, soy ${n} (${t}). Servicio: ${sv}. ${m}`),"_blank","noopener");
+  }
+  btn.disabled=false;
+});
+
+const w = wa("Hola NovaCore Tech, quiero más información sobre sus servicios.");
+$("waLink").href = w; $("waLink").target = "_blank"; $("waFloat").href = w;
+$("y").textContent = new Date().getFullYear();
+
+const burger = $("burger"), menu = $("menu");
+burger.onclick = () => { const o = menu.classList.toggle("open"); burger.setAttribute("aria-expanded", o); };
+menu.addEventListener("click", e => { if(e.target.tagName === "A") { menu.classList.remove("open"); burger.setAttribute("aria-expanded", false); } });
+
+render("web");
+</script>
+</body>
+</html>
